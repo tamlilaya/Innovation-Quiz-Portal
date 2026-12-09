@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design and Innovation: Understanding Users and Contexts</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--card:#f6f9f1;--tx:#243020;--mut:#5f6b55;--bd:#d0dac3;--ac:#4a6b3a;--acx:#ffffff;--ok:#2f7a3a;--no:#a63a2a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.4rem;margin:0 0 4px}
+p.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:0 0 14px}
+.q{font-weight:600;margin:0 0 10px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--bd);border-radius:8px;margin:6px 0;cursor:pointer}
+label.opt{background:var(--bg)}
+label.opt:has(input:checked){border-color:var(--ac);outline:1px solid var(--ac);background:#eaf1e1}
+input[type=radio]{accent-color:var(--ac)}
+.notice{border:1px solid var(--no);color:var(--no);border-radius:10px;padding:12px 14px;margin:0 0 14px;background:var(--bg)}.hd{background:#2c4527;color:#fff;padding:26px 16px}.hdin{max-width:760px;margin:0 auto}.hd h1{color:#fff;margin:4px 0 0}.subj{font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:#c9dbb8;font-weight:600}.ft{background:#2c4527;color:#d9e6cc;text-align:center;padding:16px;font-size:.9rem;letter-spacing:.08em}
+label.opt.good{border-color:var(--ok);outline:1px solid var(--ok)}
+label.opt.bad{border-color:var(--no);outline:1px solid var(--no)}
+input[type=text],input[type=password]{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 10px}
+button{background:var(--ac);color:var(--acx);border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+button:disabled{opacity:.5;cursor:default}
+.warn{color:var(--no)} .okc{color:var(--ok)} .mut{color:var(--mut);font-size:.9rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left;white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header class="hd"><div class="hdin"><span class="subj">Design and Innovation</span><h1>Understanding Users and Contexts</h1></div></header>
+<main>
+  <p class="mut">Modules 1 and 2</p>
+  <section id="home" class="card"><strong>Choose your view</strong><p class="mut">Students take the test. The admin views and downloads results.</p><button id="goStudent">Student</button> <button class="ghost" id="goAdmin">Admin</button></section>
+  <section id="studentGate" class="card hide"><strong>Student access</strong>
+    <input type="password" id="spw" placeholder="Student pass" autocomplete="off">
+    <button id="spGo">Enter test</button> <button class="ghost" id="spBack">Back</button> <span id="spMsg" class="mut"></span></section>
+  <p class="sub">Design and Innovation, Modules 1 and 2. Twenty situation-based questions. Choose one answer per item.</p>
+
+  <section id="adminBox" class="card hide">
+    <strong>Admin access</strong>
+    <input type="password" id="pw" placeholder="Password" autocomplete="off">
+    <button id="pwGo">Unlock</button>
+    <button class="ghost" id="adBack">Back</button> <span id="adminMsg" class="mut"></span>
+    <div id="adminPanel" class="hide" style="margin-top:12px">
+      <label class="mut">Section <select id="secSel"></select></label>
+      <button id="csvBtn">Download CSV</button>
+      <button class="ghost" id="refBtn">Refresh</button>
+      <p class="mut" id="count"></p>
+      <div class="scroll"><table id="tbl"></table></div>
+    </div>
+  </section>
+
+  <section id="quizBox" class="hide">
+    <div class="notice"><strong>Test rules</strong><br>Do not switch tabs or minimize this page.<br>Leaving it locks the test and submits your answers automatically.</div>
+    <div class="card" id="whoBox">
+      <label>Full name<input type="text" id="nm" maxlength="80" autocomplete="off"></label>
+      <label>Section<input type="text" id="sec" maxlength="40" autocomplete="off"></label>
+    </div>
+    <div id="qs"></div>
+    <button id="submit">Submit answers</button>
+    <p id="msg" class="mut"></p>
+  </section>
+  <section id="result" class="card hide"></section>
+</main>
+<footer class="ft">Copyright © T A M L I L A Y A. All rights reserved.</footer>
+<script>
+const QS=[
+{q:"Ligaya leads the team that plans to redesign the school library. Its data come only from students who borrow books every week. Which step best corrects this gap in understanding users?",o:["Survey more weekly borrowers so that the sample becomes larger and more statistically reliable","Ask the head librarian to speak on behalf of all students who use the space","Reach students who rarely visit, including those who need accessible facilities","Skip data gathering and copy the layout of the best library in the division"],c:2},
+{q:"Marikit’s survey shows that many students skip breakfast. Parents add that some children commute for two hours and help with chores before school. What should Marikit’s team do next?",o:["Study commute time, household duties, and income before choosing what to design","Launch nutrition lessons first, since students still must learn why breakfast matters most","Advise students to wake up earlier, since time management is fully within their control","Require students without breakfast to report to the guidance office every morning"],c:0},
+{q:"During lunch, Kidlat sees overflowing garbage bins. Which entry best follows the step of recording initial observations?",o:["Janitors fail to empty bins on time, which causes garbage to overflow after lunch break","Students lack discipline and care, which clearly explains why bins overflow each day","The school needs more bins because the current number is too small for everyone","Five of eight bins near the canteen were full at 12:40 p.m. on Monday"],c:3},
+{q:"Apoy says, “Waiting at the barangay health center is long because nurses are too few.” He has not seen staff records. How should this statement be classified, and what follows?",o:["Prior knowledge, because the team personally saw that residents wait long every single day","Assumption, which must be tested using staffing schedules and patient flow records","Information gap, since the team already knows the exact reason for the delay","Information need, which means the team may now begin designing the solution"],c:1},
+{q:"The school canteen will accept only digital payments. Basilio’s map lists students, canteen staff, and teachers. Which stakeholder is most critical to add to protect fairness?",o:["Food suppliers, because they deliver ingredients early every morning to the canteen","Barangay officials, since the canteen stands within the territory of the community","Parents, since their payment capacity decides whether children can buy food","Janitors, because they clean the tables and floors after every meal period"],c:2},
+{q:"Alon hears students say garbage bins are too far from classrooms. Janitors say bins sit in set collection areas to speed up pickup. Which response best reflects human-centered design?",o:["Pilot layouts that ease disposal and keep collection routes workable","Move all bins beside classrooms, since students are the largest user group","Keep bins in collection areas only, because janitor workload must come before convenience","Let the principal decide alone, because decision makers hold the most authority"],c:0},
+{q:"Laya wants to learn why residents struggle to get barangay documents. Which opening prompt best fits kuwentuhan?",o:["Do you agree that barangay staff are very slow in releasing documents?","On a scale of 1 to 5, how satisfied are you with barangay services overall?","Why do residents like you not follow the posted steps at the hall?","Tell me about the last time you needed barangay papers."],c:3},
+{q:"Hiraya hears students claim they always line up properly at the canteen, yet congestion persists. Which method best tests the gap between what students say and what they do?",o:["Distribute longer surveys with more rating-scale items about queue discipline in the canteen","Observe queues at peak time with school permission and tick items on the checklist","Consult civil engineers about standard queue lengths and canteen layout","Hold group conversations where students describe how they usually line up"],c:1},
+{q:"With permission, Malaya shadows the librarian. Midway, the librarian feels uneasy and asks to stop. What should Malaya do?",o:["Continue until the full workflow is documented, since permission was already given at the start","Record the rest secretly so that the routine of the librarian is not disturbed","Stop right away, respect the request, and choose another method if needed","Shorten the session but keep following, because the school approved the research plan"],c:2},
+{q:"The engineer consulted by Ligaya says the best rainwater design needs large tanks. Students tell Kidlat that the school has no space and needs water only for gardening. Which conclusion is most sound?",o:["Combine both inputs so the design is feasible and fits actual needs and space","Follow the engineer fully, since technical knowledge outweighs lived experience of students","Follow the students fully, because experts rarely understand how school life really works","Drop both views and copy the system used by the largest school nearby"],c:0},
+{q:"Apoy is improving the school clinic queue. Which person below is among the stakeholders but is not one of the direct users of the clinic queue?",o:["The school nurse who attends to students during class hours every day","The principal who approves clinic funds","The student who waits for treatment at the clinic during recess","The teacher who accompanies sick students to the clinic each morning"],c:1},
+{q:"Basilio notes that students in the coastal community often miss school in typhoon season, since boats cannot cross the water. Which environment most directly explains these absences?",o:["Cultural environment, since local traditions discourage school attendance in storms","Institutional environment, since school policy requires attendance during every weather event","Social environment, since friendships decide whether students come to class each day","Physical environment, since weather and water conditions limit travel"],c:3},
+{q:"Alon lists four notes about the health center. Which statement remains at the stage of area of concern, before the problem is defined?",o:["Long waiting times at the health center affect many residents","Residents wait two hours because registration is done on paper by one staff member","The center loses 40 patients daily since the sign-in form takes too long","Nurses are overworked, so patients wait, which makes the process unfair"],c:0},
+{q:"Laya sees flooded streets once after heavy rain. What should Laya do first before choosing the flooding as her concern for inquiry?",o:["Draft a drainage solution right away since the flooding is clearly visible","Interview the mayor about the budget for new drainage canals","Check whether flooding recurs and under which conditions it appears","Write down that poor drainage is the cause so the report looks complete"],c:2},
+{q:"Hiraya studies why litter piles up in school. Which item below is the information need?",o:["Students throw garbage anywhere because they do not care about cleanliness at all","The school has five garbage collection bins located inside the main building","The team does not know how frequently the bins are emptied by the janitors","Observe disposal practices and ask janitors about collection schedules"],c:3},
+{q:"Malaya’s survey shows that 80 percent of students rate the library as good, yet few students visit. What is the best interpretation?",o:["The survey proves that attendance records are wrong, so the team should ignore them","Ratings may not explain behavior, so follow up with talks or observation","Students are surely lying, so the team should repeat the same survey with stricter rules","The library needs no change at all, since most respondents gave favorable ratings"],c:1},
+{q:"Marikit drafts survey questions about the school library. Which question works best because it is open-ended and does not lead respondents?",o:["What is your experience when you study in the library?","Do you agree that the library is far too noisy for any serious studying?","Is the opening time of the library long enough for you, yes or no?","Rate from 1 to 5 how much you love the very large library collection"],c:0},
+{q:"The water specialist tells Marikit that the filter design is safest, but residents tell Kidlat that replacement cartridges cost too much. What is the strongest next step?",o:["Keep the filter design unchanged, because safety standards outweigh every other concern","Drop the specialist’s advice, since resident preference alone defines good design","Revise the design so it meets safety standards at costs residents can afford","Wait for residents to raise their income before offering the filter system again"],c:2},
+{q:"Apoy’s waste plan needs more bins, yet nobody on the team’s map can approve purchases. Which stakeholder group was missed?",o:["Direct users, such as students who throw waste into the bins every day","External stakeholders, such as barangay officials and waste management partners","Operational stakeholders, such as janitors who collect waste from every bin","Decision-makers, such as administrators who approve budgets"],c:3},
+{q:"Basilio hears students say the canteen line is slow. Alon’s observation shows long waits at payment. The canteen manager tells Laya that only one cashier is on duty. How should the team treat these findings?",o:["Pick the students’ view alone, since users matter most in human-centered design","Compare all three sources to locate the likely cause, then verify it","Accept the manager’s view only, since staffing is the one measurable factor","Average the opinions so that no group feels left out of the final result"],c:1}
+];
+const L="ABCD";
+const HASH="04445e6487736590d1ef50186b414e737e0164683cbbec64e00e73c000fd3bef";
+const $=id=>document.getElementById(id);
+let db=null,uid=null,dl=null,done=false,prior=null,sessLock=false,resumed=false;
+const SHASH="1e9d4dd8492f8b97cf1ab989c438920098c1d3542b2a2e57e63927b5c323f372";
+function show(id){["home","studentGate","adminBox","quizBox","result"].forEach(x=>$(x).classList.add("hide"));$(id).classList.remove("hide")}
+
+QS.forEach((x,i)=>{
+  const d=document.createElement("div");d.className="card";
+  const p=document.createElement("p");p.className="q";p.textContent=(i+1)+". "+x.q;d.appendChild(p);
+  x.o.forEach((t,j)=>{
+    const l=document.createElement("label");l.className="opt";l.dataset.q=i;l.dataset.j=j;
+    const r=document.createElement("input");r.type="radio";r.name="q"+i;r.value=j;
+    const s=document.createElement("span");s.textContent=L[j]+". "+t;
+    l.append(r,s);d.appendChild(l);
+  });
+  $("qs").appendChild(d);
+});
+
+(async()=>{
+  try{
+    const user=await claude.use("user");
+    db=await claude.use("db");
+    dl=await claude.use("downloads");
+    if(user&&db){
+      uid=await user.id();
+      try{
+        const s=await db.doc("results/"+uid).get();
+        if(s.exists){prior=s.data();}
+      }catch(e){}
+    }
+  }catch(e){}
+  if(!db)$("msg").textContent=(typeof claude==="undefined")?"Standalone mode: results are stored on this device only.":"Sign in to claude.ai so that your result can be saved.";
+})();
+
+function showResult(r,again){
+  done=true;show("result");
+  const box=$("result");box.textContent="";
+  const h=document.createElement("h2");h.textContent=(again?"You already submitted. ":"")+"Score: "+r.score+" / "+QS.length;
+  box.appendChild(h);
+  const p=document.createElement("p");p.className="mut";p.textContent="Thank you, "+r.name+". Your answers have been recorded.";
+  box.appendChild(p);
+  if(r.flagged==="YES"){const w=document.createElement("p");w.className="warn";w.textContent="The test was locked and submitted automatically because you left the test tab. Ask your teacher to allow you to continue, then reload this page.";box.appendChild(w)}
+}
+
+function build(ans,flag){
+  const score=ans.reduce((s,a,i)=>s+(a===QS[i].c?1:0),0);
+  return {name:$("nm").value.trim()||"(not entered)",section:$("sec").value.trim()||"(not entered)",score,answers:ans.map(a=>a<0?"-":L[a]).join(""),flagged:flag?"YES":(resumed?"YES (resumed)":""),submitted:new Date().toISOString()};
+}
+function getAns(){return QS.map((_,i)=>{const c=document.querySelector('input[name="q'+i+'"]:checked');return c?+c.value:-1})}
+async function save(rec){
+  done=true;$("submit").disabled=true;
+  if(db&&uid){
+    try{
+      const ref=db.doc("results/"+uid);
+      const ex=await ref.get();
+      if(ex.exists&&!ex.data().unlocked){showResult(ex.data(),true);return}
+      await ref.set(rec);
+    }catch(e){done=false;$("msg").textContent="Could not save your result. Please tell your teacher.";$("msg").className="warn";$("submit").disabled=false;return}
+  }else{try{const a=JSON.parse(localStorage.getItem("dti_results")||"[]");a.push(rec);localStorage.setItem("dti_results",JSON.stringify(a))}catch(e){}}
+  showResult(rec,false);
+}
+$("submit").onclick=async()=>{
+  const nm=$("nm").value.trim(),sec=$("sec").value.trim();
+  const ans=getAns();
+  if(!nm||!sec){$("msg").textContent="Please enter your name and section.";$("msg").className="warn";return}
+  if(ans.includes(-1)){$("msg").textContent="Please answer all "+QS.length+" items.";$("msg").className="warn";return}
+  await save(build(ans,false));
+};
+function lockOut(){
+  if(done||$("quizBox").classList.contains("hide"))return;
+  try{sessionStorage.setItem("dti_lock","1")}catch(e){}
+  save(build(getAns(),true));
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)lockOut()});
+try{if(sessionStorage.getItem("dti_lock")==="1"&&typeof claude==="undefined")sessLock=true}catch(e){}
+
+/* Admin */
+$("goStudent").onclick=()=>show("studentGate");
+$("goAdmin").onclick=()=>show("adminBox");
+$("spBack").onclick=()=>{$("spw").value="";$("spMsg").textContent="";show("home")};
+$("adBack").onclick=()=>{$("pw").value="";$("adminMsg").textContent="";$("adminPanel").classList.add("hide");show("home")};
+$("spGo").onclick=async()=>{
+  if(await sha($("spw").value)!==SHASH){$("spMsg").textContent="Wrong student pass.";$("spMsg").className="warn";return}
+  $("spw").value="";$("spMsg").textContent="";
+  if(db&&uid){try{const s=await db.doc("results/"+uid).get();prior=s.exists?s.data():null}catch(e){}}
+  else{try{const a=JSON.parse(localStorage.getItem("dti_results")||"[]");const i=a.findIndex(r=>r.unlocked);if(i>=0){prior=a[i];a.splice(i,1);localStorage.setItem("dti_results",JSON.stringify(a))}}catch(e){}}
+  if(prior&&prior.unlocked){resume(prior);return}
+  if(prior){showResult(prior,true);return}
+  if(sessLock){done=true;show("result");$("result").textContent="This test was locked because the test tab was left. Please tell your teacher.";return}
+  show("quizBox");
+};
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+$("pwGo").onclick=async()=>{
+  const h=await sha($("pw").value);
+  if(h!==HASH){$("adminMsg").textContent="Wrong password.";$("adminMsg").className="warn";return}
+  $("adminMsg").textContent="";$("pw").value="";
+  $("adminPanel").classList.remove("hide");loadRows();
+};
+$("refBtn").onclick=()=>loadRows();
+$("secSel").onchange=()=>renderRows();
+let rows=[];
+async function loadRows(){
+  $("count").textContent="Loading...";
+  if(!db){try{rows=JSON.parse(localStorage.getItem("dti_results")||"[]")}catch(e){rows=[]}rows.forEach((r,i)=>{r._i=i})}else try{
+    const snap=await db.collection("results").get();
+    rows=snap.docs.map(d=>Object.assign({},d.data()||{},{_id:d.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  }catch(e){$("count").textContent="Cannot read results. Open this page as the owner.";return}
+  const prev=$("secSel").value||"__all";
+  const seen=new Map();rows.forEach(r=>{const k=String(r.section||"").trim().toLowerCase();if(!seen.has(k))seen.set(k,String(r.section||"").trim()||"(none)")});
+  const sel=$("secSel");sel.textContent="";
+  const o0=document.createElement("option");o0.value="__all";o0.textContent="All sections";sel.appendChild(o0);
+  [...seen].sort((a,b)=>a[1].localeCompare(b[1])).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v;sel.appendChild(o)});
+  sel.value=seen.has(prev)||prev==="__all"?prev:"__all";
+  renderRows();
+}
+function secKey(r){return String(r.section||"").trim().toLowerCase()}
+let view=[];
+function renderRows(){
+  const f=$("secSel").value;
+  view=f==="__all"?rows.slice():rows.filter(r=>secKey(r)===f);
+  $("count").textContent=view.length+" submission(s)";
+  const t=$("tbl");t.textContent="";
+  const hr=document.createElement("tr");
+  ["Name","Section","Score","Answers","Left tab","Submitted","Action"].forEach(x=>{const th=document.createElement("th");th.textContent=x;hr.appendChild(th)});
+  t.appendChild(hr);
+  view.forEach(r=>{const tr=document.createElement("tr");
+    [r.name,r.section,r.score+"/"+QS.length,r.answers,r.flagged||"",r.submitted].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
+    const ta=document.createElement("td");
+    if(r.flagged==="YES"){if(r.unlocked){ta.textContent="Unlocked, waiting"}else{const b=document.createElement("button");b.className="ghost";b.textContent="Allow continue";b.onclick=()=>allow(r);ta.appendChild(b)}}
+    tr.appendChild(ta);t.appendChild(tr)});
+}
+async function allow(r){
+  try{
+    if(db){await db.doc("results/"+r._id).update({unlocked:true})}
+    else{const a=JSON.parse(localStorage.getItem("dti_results")||"[]");if(a[r._i]){a[r._i].unlocked=true;localStorage.setItem("dti_results",JSON.stringify(a))}try{sessionStorage.removeItem("dti_lock")}catch(e){}sessLock=false}
+  }catch(e){$("count").textContent="Could not unlock. Please try again.";return}
+  loadRows();
+}
+function resume(p){
+  prior=null;resumed=true;done=false;
+  if(p.name&&p.name!=="(not entered)")$("nm").value=p.name;
+  if(p.section&&p.section!=="(not entered)")$("sec").value=p.section;
+  String(p.answers||"").split("").forEach((c,i)=>{const j=L.indexOf(c);if(j>=0){const r=document.querySelector('input[name="q'+i+'"][value="'+j+'"]');if(r)r.checked=true}});
+  $("submit").disabled=false;show("quizBox");
+  $("msg").className="mut";$("msg").textContent="The admin allowed you to continue. Your earlier answers were restored.";
+}
+function cell(v){let s=String(v==null?"":v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+$("csvBtn").onclick=async()=>{
+  const head=["Name","Section","Score","Total"].concat(QS.map((_,i)=>"Q"+(i+1))).concat(["Left tab","Submitted"]);
+  const lines=[head.map(cell).join(",")];
+  view.forEach(r=>{
+    const a=String(r.answers||"").split("");
+    lines.push([r.name,r.section,r.score,QS.length].concat(QS.map((_,i)=>a[i]||"")).concat([r.flagged||"",r.submitted]).map(cell).join(","));
+  });
+  const key=["Answer key","","","" ].concat(QS.map(q=>L[q.c])).concat(["",""]);
+  lines.push(key.map(cell).join(","));
+  const csv="\ufeff"+lines.join("\r\n");
+  if(dl){try{await dl.save({filename:"quiz_results"+($("secSel").value==="__all"?"":"_"+$("secSel").selectedOptions[0].textContent.replace(/[^\w-]+/g,"_"))+".csv",data:csv})}catch(e){}return}
+  const u=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));const a=document.createElement("a");a.href=u;a.download="quiz_results"+($("secSel").value==="__all"?"":"_"+$("secSel").selectedOptions[0].textContent.replace(/[^\w-]+/g,"_"))+".csv";document.body.appendChild(a);a.click();a.remove();
+};
+</script>
+</body>
+</html>
